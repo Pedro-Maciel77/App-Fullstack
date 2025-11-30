@@ -12,8 +12,8 @@ import {
   ScrollView,
 } from 'react-native';
 import Constants from 'expo-constants';
+const API_URL = Constants.expoConfig?.extra?.EXPO_BACKEND_URL || 'https://ominous-goggles-x5vwr579jp6jc6jwq-8001.app.github.dev/';
 
-const API_URL = Constants.expoConfig?.extra?.EXPO_BACKEND_URL || 'mongodb+srv://ph385574:ph385574@phcluster.jn8qi7l.mongodb.net/?appName=phcluster';
 
 interface Contact {
   id: string;
@@ -36,7 +36,7 @@ export default function App() {
 
   const loadContacts = async () => {
     try {
-      const response = await fetch(`${API_URL}/api/contacts`);
+      const response = await fetch(`${API_URL}api/contacts`);
       const data = await response.json();
       setContacts(data);
     } catch (error) {
@@ -54,7 +54,7 @@ export default function App() {
     try {
       if (editingId) {
         // Atualizar
-        const response = await fetch(`${API_URL}/api/contacts/${editingId}`, {
+        const response = await fetch(`${API_URL}api/contacts/${editingId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, phone, email }),
@@ -62,7 +62,7 @@ export default function App() {
         if (!response.ok) throw new Error('Erro ao atualizar');
       } else {
         // Criar
-        const response = await fetch(`${API_URL}/api/contacts`, {
+        const response = await fetch(`${API_URL}api/contacts`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, phone, email }),
@@ -73,10 +73,14 @@ export default function App() {
       clearForm();
       loadContacts();
     } catch (error) {
-      Alert.alert('Erro', 'Falha ao salvar contato');
-    } finally {
-      setLoading(false);
-    }
+  let errorMsg = 'Erro desconhecido';
+  if (error instanceof Error) {
+    errorMsg = error.message;
+  } else if (typeof error === 'string') {
+    errorMsg = error;
+  }
+  Alert.alert('Erro', `Falha ao salvar contato: ${errorMsg}`);
+  }
   };
 
   const handleEdit = (contact: Contact) => {
@@ -97,7 +101,7 @@ export default function App() {
           style: 'destructive',
           onPress: async () => {
             try {
-              const response = await fetch(`${API_URL}/api/contacts/${id}`, {
+              const response = await fetch(`${API_URL}api/contacts/${id}`, {
                 method: 'DELETE',
               });
               if (!response.ok) throw new Error('Erro ao deletar');
@@ -157,13 +161,13 @@ export default function App() {
 
           <View style={styles.buttonRow}>
             <TouchableOpacity
-              style={[styles.button, styles.submitButton]}
-              onPress={handleSubmit}
-              disabled={loading}
+            style={[styles.button, styles.submitButton]}
+            onPress={handleSubmit}
+            disabled={loading}
             >
-              <Text style={styles.buttonText}>
-                {editingId ? 'Atualizar' : 'Adicionar'}
-              </Text>
+          <Text style={styles.buttonText}>
+            {editingId ? 'Atualizar' : 'Adicionar'}
+          </Text>
             </TouchableOpacity>
 
             {editingId && (
